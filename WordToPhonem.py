@@ -3,28 +3,31 @@ from string import digits
 
 
 
-def lookup(word):
+def CleanDict():
 
-    phonems = []
+    phonems = dict()
 
     with open("cmudict.dict", "r") as data:
       for line in data:
      
-        x = ((line.replace('\n','')))
+        values = ((line.replace('\n','')))
 
         remove_digits = str.maketrans('', '', digits)
-        x = x.translate(remove_digits)
-        x = x.replace(')', '')
-        x = x.replace('(', '')
-        x = x.split(" ",1)
+        values = values.translate(remove_digits)
+        values = values.replace(')', '')
+        values = values.replace('(', '')
+        values = values.split(" ",1)
 
-        phonems.append(x)
 
-    phonems = ([x for x in phonems if  word in x])
+        if values[0] not in phonems.keys():
+            phonems[values[0]] = []
+
+        phonems[values[0]].append(values[1].split())
     return(phonems)
 
 
+cleanDict = CleanDict()
 
-print(lookup("aspirants"))
 
 
+print(len(cleanDict))
