@@ -18,16 +18,63 @@ def CleanDict():
         values = values.replace('(', '')
         values = values.split(" ",1)
 
-
         if values[0] not in phonems.keys():
             phonems[values[0]] = []
 
         phonems[values[0]].append(values[1].split())
     return(phonems)
 
+"""
+TODO
+
+    Phonem Dictionary Functon need to
+    return clean numerated Phonems 
+    Starting with 1
+
+    [EXAMPLE]
+        '1':'AA'
+        '2':'AE'
+        '3':'AH'
+        '4':'AO'
+        '5':'AW'
+        '6':'AY'
+        '7':'B'
+        '8':'CH'
+        .
+        .
+        .
+    
+    Export function for phonems must
+    export this dic in json format
+"""
+
+
+def PhonemList(list):
+
+    phonems = {}
+    output = []
+
+    for Word in list:
+        for phonems in cleanDict[Word]:
+            for Letters in phonems:
+                if Letters not in output:
+                    output.append(Letters)
+
+    output = sorted(output)
+
+    for idx, x in enumerate(output):
+
+        print(repr(str(idx+1)))
+        print(repr(x))
+        #phonems[(idx+1)] = [x]
+
+    return sorted(output)
 
 cleanDict = CleanDict()
+PhonemList(cleanDict)
 
-
-
+"""
+print(phonemList)
+print(len(phonemList))
 print(len(cleanDict))
+"""
