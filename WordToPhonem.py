@@ -1,20 +1,30 @@
 import ast
+from string import digits
 
-phonems = [];
 
 
-def lookup():
+def lookup(word):
+
+    phonems = []
 
     with open("cmudict.dict", "r") as data:
       for line in data:
-         #phonems.append(line.replace('\n',''))      
-           x =((line.replace('\n','')))
-           x= x.split(" ",1)
-           print(x)
-lookup()
+     
+        x = ((line.replace('\n','')))
+
+        remove_digits = str.maketrans('', '', digits)
+        x = x.translate(remove_digits)
+        x = x.replace(')', '')
+        x = x.replace('(', '')
+        x = x.split(" ",1)
+
+        phonems.append(x)
+
+    phonems = ([x for x in phonems if  word in x])
+    return(phonems)
 
 
-"""
-for i  in phonems:
-   print(repr((i)) + "\n")
-"""
+
+print(lookup("aspirants"))
+
+
