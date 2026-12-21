@@ -1,5 +1,6 @@
 import ast
 import json
+import os
 from string import digits
 
 def CleanDict():
@@ -46,10 +47,24 @@ def ExportDictAsJson(dictionary):
         json.dump(dictionary, f, indent=2)
 
 
+def TextToPhonemId():
+    p = "./LibriSpeech/dev-clean/"
+    
+    i = 0
 
+    for root, dirs, files in os.walk(p):
+        for name in files:
+            if name.endswith((".txt")):
+                with open(os.path.join(root, name), "r") as data:
+                    for line in data:
+                        print(line)
+                        i = i+1
 
-cleanDict = CleanDict()
-phonemList = PhonemList(cleanDict)
+    print(i)
 
-print(phonemList)
-ExportDictAsJson(phonemList)
+TextToPhonemId()
+#cleanDict = CleanDict()
+#phonemList = PhonemList(cleanDict)
+
+#print(phonemList)
+#ExportDictAsJson(phonemList)
