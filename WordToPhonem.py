@@ -49,12 +49,12 @@ TODO
 """
 
 
-def PhonemList(list):
+def PhonemList(filtered):
 
-    phonems = {}
+    listPhonems = dict()
     output = []
 
-    for Word in list:
+    for Word in filtered:
         for phonems in cleanDict[Word]:
             for Letters in phonems:
                 if Letters not in output:
@@ -63,10 +63,10 @@ def PhonemList(list):
     output = sorted(output)
 
     for idx, x in enumerate(output):
-
-        print(repr(str(idx+1)))
-        print(repr(x))
-        #phonems[(idx+1)] = [x]
+        #print(repr(str(idx+1)))
+        #print(repr(x))
+        listPhonems.update({(idx+1): [x]})
+    print(listPhonems)
 
     return sorted(output)
 
