@@ -24,8 +24,6 @@ def CleanDict():
         phonems[values[0]].append(values[1].split())
     return(phonems)
 
-
-
 def PhonemList(filtered):
     output = []
 
@@ -41,28 +39,44 @@ def PhonemList(filtered):
     return output
 
 
-
 def ExportDictAsJson(dictionary):
     with open('data.json', 'w', encoding='utf-8') as f:
         json.dump(dictionary, f, indent=2)
 
 
-def TextToPhonemId():
+words = CleanDict()
+
+
+def GetWordPhonems(word):
+    print(CleanDict().get(word.lower())[0])
+
+
+GetWordPhonems("absolve")
+
+
+def TextToPhonem():
     p = "./LibriSpeech/dev-clean/"
     
-    i = 0
-
+    output = []
+    
     for root, dirs, files in os.walk(p):
         for name in files:
             if name.endswith((".txt")):
                 with open(os.path.join(root, name), "r") as data:
                     for line in data:
-                        print(line)
-                        i = i+1
 
-    print(i)
+                        splitLine = line.split()
 
-TextToPhonemId()
+                        for i, member in enumerate(splitLine):
+                            if i == 0:
+                                print(member)
+
+
+
+TextToPhonem()
+
+#TextToPhonem()
+#print(CleanDict())
 #cleanDict = CleanDict()
 #phonemList = PhonemList(cleanDict)
 
