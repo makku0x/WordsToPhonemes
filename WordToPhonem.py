@@ -1,13 +1,12 @@
 import ast
+import json
 from string import digits
-
-
 
 def CleanDict():
 
     phonems = dict()
 
-    with open("cmudict.dict", "r") as data:
+    with open("dictionary/cmudict.dict", "r") as data:
       for line in data:
      
         values = ((line.replace('\n','')))
@@ -24,33 +23,8 @@ def CleanDict():
         phonems[values[0]].append(values[1].split())
     return(phonems)
 
-"""
-TODO
-
-    Phonem Dictionary Functon need to
-    return clean numerated Phonems 
-    Starting with 1
-
-    [EXAMPLE]
-        '1':'AA'
-        '2':'AE'
-        '3':'AH'
-        '4':'AO'
-        '5':'AW'
-        '6':'AY'
-        '7':'B'
-        '8':'CH'
-        .
-        .
-        .
-    
-    Export function for phonems must
-    export this dic in json format
-"""
-
 
 def PhonemList(filtered):
-
     listPhonems = dict()
     output = []
 
@@ -63,18 +37,18 @@ def PhonemList(filtered):
     output = sorted(output)
 
     for idx, x in enumerate(output):
-        #print(repr(str(idx+1)))
-        #print(repr(x))
         listPhonems.update({(idx+1): [x]})
-    print(listPhonems)
 
-    return sorted(output)
+    return listPhonems
+
+def ExportDictAsJson(dictionary):
+    with open('data.json', 'w', encoding='utf-8') as f:
+        json.dump(dictionary, f, indent=2)
+
+
+
 
 cleanDict = CleanDict()
-PhonemList(cleanDict)
+phonemList = PhonemList(cleanDict)
 
-"""
-print(phonemList)
-print(len(phonemList))
-print(len(cleanDict))
-"""
+ExportDictAsJson(phonemList)
