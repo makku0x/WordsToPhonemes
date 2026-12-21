@@ -25,7 +25,6 @@ def CleanDict():
 
 
 def PhonemList(filtered):
-    listPhonems = dict()
     output = []
 
     for Word in filtered:
@@ -35,11 +34,9 @@ def PhonemList(filtered):
                     output.append(Letters)
 
     output = sorted(output)
+    output.insert(0,"<blank>")
 
-    for idx, x in enumerate(output):
-        listPhonems.update({(idx+1): [x]})
-
-    return listPhonems
+    return output
 
 def ExportDictAsJson(dictionary):
     with open('data.json', 'w', encoding='utf-8') as f:
@@ -51,4 +48,5 @@ def ExportDictAsJson(dictionary):
 cleanDict = CleanDict()
 phonemList = PhonemList(cleanDict)
 
+print(phonemList)
 ExportDictAsJson(phonemList)
