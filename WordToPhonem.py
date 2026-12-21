@@ -24,6 +24,7 @@ def CleanDict():
     return(phonems)
 
 
+
 def PhonemList(filtered):
     output = []
 
@@ -37,6 +38,8 @@ def PhonemList(filtered):
     output.insert(0,"<blank>")
 
     return output
+
+
 
 def ExportDictAsJson(dictionary):
     with open('data.json', 'w', encoding='utf-8') as f:
