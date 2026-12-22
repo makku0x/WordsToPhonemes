@@ -111,13 +111,10 @@ def TextToPhoneme(dict):
                         output[key]["audio"] =  rootUrl
                         output[key]["phonemes"] = phonemes
                         output[key]["text"] = line.strip(key).split(" ",1)[1]
-                        print(output)
 
     with open('LibriSpeechData.json', 'w', encoding='utf-8') as f:
         formatter = Formatter(indent_spaces=2, max_inline_length=1000, max_inline_complexity=1)
         formatter.dump(output, output_file="LibriSpeechData.json")
-
-    print("LIBRI SPEECH COMPLETE")
 
 cleanDict = CleanDict()
 TextToPhoneme(cleanDict)
