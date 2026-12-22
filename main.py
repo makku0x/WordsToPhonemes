@@ -100,7 +100,7 @@ def LibriMapping(dict):
                                     if any(member in sl for sl in missingWords):
                                         for lists in missingWords:
                                             if(lists[0] == member):
-                                                lists[1] += lists[1]
+                                                lists[1] += 1
                                     else:
                                         missingWords.append([member,1])
                                 else:
