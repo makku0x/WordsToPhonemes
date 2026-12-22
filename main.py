@@ -63,10 +63,16 @@ def GetWordPhonemes(word,dict):
 
 
 
-def TextToPhoneme(dict):
+def LibriMapping(dict):
     p = "./LibriSpeech/dev-clean/"
     
     output = {}
+
+
+    missingWords= []
+    utterance = 0 #Sentences Read
+    saved = 0   #Sentences saved with every word translated
+    skipped = 0 #Sentences skipped as a result of missing words 
     
     for root, dirs, files in os.walk(p):
 
@@ -75,48 +81,58 @@ def TextToPhoneme(dict):
             if name.endswith((".txt")):
                 with open(os.path.join(root, name), "r") as data:
 
-                    missingWord = False
-
                     for line in data:
-                        if missingWord: continue
-
+                        missingWord = False
+                        utterance += 1
                         splitLine = line.split()
                         phonemes = []
-                        rootUrl = ''
                         key = ''
 
                         for i, member in enumerate(splitLine):
-                            if missingWord: break
-
                             if i == 0:
                                 output[member] = {}
                                 key = member
                             else:
                                 word = GetWordPhonemes(member,dict)
-                                
+
                                 if word is None:
                                     missingWord = True
-                                    break
-
-                                for phonem in word:
-                                    phonemes.append(phonem)
+                                    if any(member in sl for sl in missingWords):
+                                        for lists in missingWords:
+                                            if(lists[0] == member):
+                                                lists[1] += lists[1]
+                                    else:
+                                        missingWords.append([member,1])
+                                else:
+                                    for phonem in word:
+                                        phonemes.append(phonem)
 
                         if missingWord:
                             del output[key]
-                            break
-                        
-                        rootUrl = f"{rootUrl}/{key}.flac"
+                            skipped += 1
+                        else:
+                            audioUrl = f"{rootUrl}/{key}.flac"
+                            output[key]["audio"] =  audioUrl
+                            output[key]["phonemes"] = phonemes
+                            output[key]["text"] = line.strip(key).split(" ",1)[1]
+                            saved += 1
 
-                        output[key]["audio"] =  rootUrl
-                        output[key]["phonemes"] = phonemes
-                        output[key]["text"] = line.strip(key).split(" ",1)[1]
+    print("Utterance", utterance)
+    print("Saved", saved)
+    print("Skipped",skipped)
+    #print(missingWords)
+    stats = {"utterance": utterance, "saved": saved, "skipped": skipped, "top_missing": missingWords}
+
+    with open('Stats.json', 'w', encoding='utf-8') as f:
+        formatter = Formatter(indent_spaces=2, max_inline_length=1000, max_inline_complexity=1)
+        formatter.dump(stats, output_file="Stats.json")
 
     with open('LibriSpeechData.json', 'w', encoding='utf-8') as f:
         formatter = Formatter(indent_spaces=2, max_inline_length=1000, max_inline_complexity=1)
         formatter.dump(output, output_file="LibriSpeechData.json")
 
 cleanDict = CleanDict()
-TextToPhoneme(cleanDict)
+LibriMapping(cleanDict)
 ExportDictAsJson(PhonemeList(cleanDict))
 
 
