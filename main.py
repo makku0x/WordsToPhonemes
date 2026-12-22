@@ -69,7 +69,7 @@ def LibriMapping(dict):
     output = {}
 
 
-    missingWords= []
+    missingWords= [] #List of missing words including their count
     utterance = 0 #Sentences Read
     saved = 0   #Sentences saved with every word translated
     skipped = 0 #Sentences skipped as a result of missing words 
