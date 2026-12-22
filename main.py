@@ -93,8 +93,7 @@ def TextToPhoneme(dict):
                                 key = member
                             else:
                                 word = GetWordPhonemes(member,dict)
-
-                                print(word)
+                                
                                 if word is None:
                                     missingWord = True
                                     break
