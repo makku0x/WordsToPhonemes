@@ -162,17 +162,30 @@ def GetMissingWordG2P(word, refrence):
     return(out)
 
 
+def GetMissingWord(word):
+    if word in cashedWords:
+        return cashedWords[word]
+    else:
+        missingPhonemes = GetMissingWordG2P(word,PhonemeList(cleanDict))
+        cashedWords[word] = missingPhonemes
+        return missingPhonemes
 
 
 
 
 
 
+
+
+cashedWords = {}
 
 cleanDict = CleanDict()
 LibriMapping(cleanDict)
 ExportDictAsJson(PhonemeList(cleanDict))
-print(GetMissingWordG2P("VERLOC",PhonemeList(cleanDict)))
+GetMissingWord("VERLOC")
+GetMissingWord("VERLOC")
 
+
+print("Cashed Words",cashedWords)
 
 print("--- %s seconds ---" % (time.time() - start_time))
