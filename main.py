@@ -134,6 +134,8 @@ def LibriMapping(dict):
         formatter.dump(output, output_file="LibriSpeechData.json")
 
 
+
+
 def GetMissingWordG2P(word, refrence):
     validPhonemes = refrence
     g2p = G2p()
@@ -154,19 +156,21 @@ def GetMissingWordG2P(word, refrence):
     return(out)
 
 
-def GetMissingWord(word):
-    with open("CashedG2P.json", "r") as file:
-        cashedWords = json.load(file)
 
-    if word in cashedWords:
-        return cashedWords[word]
+
+def GetMissingWord(word):
+    with open("CachedG2P.json", "r") as file:
+        cachedWords = json.load(file)
+
+    if word in cachedWords:
+        return cachedWords[word]
     else:
         missingPhonemes = GetMissingWordG2P(word,PhonemeList(cleanDict))
-        cashedWords[word] = missingPhonemes
+        cachedWords[word] = missingPhonemes
 
-        with open('CashedG2P.json', 'w', encoding='utf-8') as f:
+        with open('CachedG2P.json', 'w', encoding='utf-8') as f:
             formatter = Formatter(indent_spaces=2, max_inline_length=1000, max_inline_complexity=1)
-            formatter.dump(cashedWords, output_file="CashedG2P.json")
+            formatter.dump(cachedWords, output_file="CachedG2P.json")
 
         return missingPhonemes
 
