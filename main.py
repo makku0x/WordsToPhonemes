@@ -74,11 +74,13 @@ def LibriMapping(dict):
     
     output = {}
 
-
-    missingWords= [] #List of missing words including their count
-    utterance = 0 #Sentences Read
-    saved = 0   #Sentences saved with every word translated
-    skipped = 0 #Sentences skipped as a result of missing words 
+    sentence_read = 0 #Sentences Read
+    sentence_saved = 0   #Sentences saved with every word translated
+    sentence_skipped = 0 #Sentences skipped as a result of missing words
+    words_guessed = 0
+    words_total = 0
+    words_found = 0
+    top_guessed= [] #List of generated words using G2P including their count
     
     for root, dirs, files in os.walk(p):
 
@@ -89,7 +91,7 @@ def LibriMapping(dict):
 
                     for line in data:
                         missingWord = False
-                        utterance += 1
+                        sentence_read += 1
                         splitLine = line.split()
                         phonemes = []
                         key = ''
@@ -98,32 +100,47 @@ def LibriMapping(dict):
                             if i == 0:
                                 output[member] = {}
                                 key = member
-                            else:
+                            else: 
+                                words_total += 1
                                 word = GetWordPhonemes(member,dict)
 
                                 if word is None:
                                     missingWord = True
-                                    if any(member in sl for sl in missingWords):
-                                        for lists in missingWords:
-                                            if(lists[0] == member):
-                                                lists[1] += 1
-                                    else:
-                                        missingWords.append([member,1])
+
+                                    g2pWord = GetMissingWord(member,cache,phonemList)
+                                
+                                    if g2pWord != None:
+                                        missingWord = False
+                                        words_guessed += 1
+                                        for phonem in g2pWord:
+                                            phonemes.append(phonem)
+
+                                        if any(member in sl for sl in top_guessed):
+                                            for lists in top_guessed:
+                                                if(lists[0] == member):
+                                                    lists[1] += 1
+                                        else:
+                                            top_guessed.append([member,1])
+
                                 else:
+                                    words_found += 1
                                     for phonem in word:
                                         phonemes.append(phonem)
 
                         if missingWord:
                             del output[key]
-                            skipped += 1
+                            sentence_skipped += 1
                         else:
                             audioUrl = f"{rootUrl}/{key}.flac"
                             output[key]["audio"] =  audioUrl
                             output[key]["phonemes"] = phonemes
                             output[key]["text"] = line.strip(key).split(" ",1)[1]
-                            saved += 1
+                            sentence_saved += 1
 
-    stats = {"utterance": utterance, "saved": saved, "skipped": skipped, "top_missing": missingWords}
+    top_guessed = sorted(top_guessed, key=lambda x: x[1], reverse = True)
+
+    stats = {"words_total": words_total, "words_found": words_found,"words_guessed": words_guessed,"sentence_read": sentence_read, "sentence_saved": sentence_saved, "sentence_skipped": sentence_skipped, "top_guessed": top_guessed}
+    print(stats)
 
     with open('Stats.json', 'w', encoding='utf-8') as f:
         formatter = Formatter(indent_spaces=2, max_inline_length=1000, max_inline_complexity=1)
@@ -157,10 +174,10 @@ def GetMissingWordG2P(word, refrence):
 
 
 def getCasheG2P():
-        with open("CachedG2P.json", "r") as file:
-            cachedWords = json.load(file)
+    with open("CachedG2P.json", "r") as file:
+        cachedWords = json.load(file)
 
-        return cachedWords
+    return cachedWords
 
 
 def GetMissingWord(word,g2pCache, phonemList):
@@ -172,9 +189,9 @@ def GetMissingWord(word,g2pCache, phonemList):
         return missingPhonemes
 
 def WriteMissingCashe(cashe):
-        with open('CachedG2P.json', 'w', encoding='utf-8') as f:
-            formatter = Formatter(indent_spaces=2, max_inline_length=1000, max_inline_complexity=1)
-            formatter.dump(cashe, output_file="CachedG2P.json")
+    with open('CachedG2P.json', 'w', encoding='utf-8') as f:
+        formatter = Formatter(indent_spaces=2, max_inline_length=1000, max_inline_complexity=1)
+        formatter.dump(cashe, output_file="CachedG2P.json")
 
 
 
@@ -184,13 +201,6 @@ cache = getCasheG2P()
 
 LibriMapping(cleanDict)
 ExportDictAsJson(phonemList)
-GetMissingWord("GWYNPLAINE",cache,phonemList)
-GetMissingWord("VERLOC",cache,phonemList)
-GetMissingWord("CANNIBALISTIC",cache,phonemList)
-GetMissingWord("VERLOC",cache,phonemList)
-GetMissingWord("WOW",cache,phonemList)
-GetMissingWord("Test",cache,phonemList)
-
 WriteMissingCashe(cache)
 
 '''
