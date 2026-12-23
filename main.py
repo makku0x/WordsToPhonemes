@@ -1,12 +1,18 @@
-import ast
 import json
 import os
 from string import digits
 from pathlib import Path
 from compact_json import Formatter
+from g2p_en import G2p
+
 
 import time
 start_time = time.time()
+
+
+
+
+
 
 def CleanDict():
 
@@ -31,6 +37,7 @@ def CleanDict():
 
 
 
+
 def PhonemeList(filtered):
     output = []
 
@@ -47,9 +54,11 @@ def PhonemeList(filtered):
 
 
 
+
 def ExportDictAsJson(dictionary):
     with open('Phonem.json', 'w', encoding='utf-8') as f:
         json.dump(dictionary, f, indent=2)
+
 
 
 
@@ -60,6 +69,7 @@ def GetWordPhonemes(word,dict):
         return None
     
     return phonemes[0]
+
 
 
 
@@ -131,9 +141,38 @@ def LibriMapping(dict):
         formatter = Formatter(indent_spaces=2, max_inline_length=1000, max_inline_complexity=1)
         formatter.dump(output, output_file="LibriSpeechData.json")
 
+
+def GetMissingWordG2P(word, refrence):
+    validPhonemes = refrence
+    g2p = G2p()
+    out = g2p(word)
+    out.append("Ä")
+
+    remove_digits = str.maketrans('', '', digits)
+
+    for phonemes in out:
+        phoneme = out[out.index(phonemes)] = phonemes.translate(remove_digits)
+
+        if phoneme not in validPhonemes:
+            out.remove(phoneme)
+
+    if not out:
+        return None
+
+    return(out)
+
+
+
+
+
+
+
+
+
 cleanDict = CleanDict()
 LibriMapping(cleanDict)
 ExportDictAsJson(PhonemeList(cleanDict))
+print(GetMissingWordG2P("VERLOC",PhonemeList(cleanDict)))
 
 
 print("--- %s seconds ---" % (time.time() - start_time))
