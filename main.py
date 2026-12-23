@@ -70,7 +70,7 @@ def GetWordPhonemes(word,dict):
 
 
 def LibriMapping(dict):
-    p = "./LibriSpeech/train-clean-100"
+    p = "./LibriSpeech/test-clean"
     
     output = {}
 
