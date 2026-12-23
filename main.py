@@ -156,32 +156,48 @@ def GetMissingWordG2P(word, refrence):
     return(out)
 
 
+def getCasheG2P():
+        with open("CachedG2P.json", "r") as file:
+            cachedWords = json.load(file)
+
+        return cachedWords
 
 
-def GetMissingWord(word):
-    with open("CachedG2P.json", "r") as file:
-        cachedWords = json.load(file)
-
-    if word in cachedWords:
-        return cachedWords[word]
+def GetMissingWord(word,g2pCache, phonemList):
+    if word in g2pCache:
+        return g2pCache[word]
     else:
-        missingPhonemes = GetMissingWordG2P(word,PhonemeList(cleanDict))
-        cachedWords[word] = missingPhonemes
+        missingPhonemes = GetMissingWordG2P(word,phonemList)
+        g2pCache[word] = missingPhonemes
+        return missingPhonemes
 
+def WriteMissingCashe(cashe):
         with open('CachedG2P.json', 'w', encoding='utf-8') as f:
             formatter = Formatter(indent_spaces=2, max_inline_length=1000, max_inline_complexity=1)
-            formatter.dump(cachedWords, output_file="CachedG2P.json")
+            formatter.dump(cashe, output_file="CachedG2P.json")
 
-        return missingPhonemes
 
 
 cleanDict = CleanDict()
+phonemList = PhonemeList(cleanDict)
+cache = getCasheG2P()
+
 LibriMapping(cleanDict)
-ExportDictAsJson(PhonemeList(cleanDict))
-GetMissingWord("GWYNPLAINE")
-GetMissingWord("VERLOC")
-GetMissingWord("CANNIBALISTIC")
-GetMissingWord("VERLOC")
+ExportDictAsJson(phonemList)
+GetMissingWord("GWYNPLAINE",cache,phonemList)
+GetMissingWord("VERLOC",cache,phonemList)
+GetMissingWord("CANNIBALISTIC",cache,phonemList)
+GetMissingWord("VERLOC",cache,phonemList)
+GetMissingWord("WOW",cache,phonemList)
+GetMissingWord("Test",cache,phonemList)
+
+WriteMissingCashe(cache)
+
+'''
+TODO
+    Safely Open and Close files (getCasheG2P)
+    Optemize Code
+'''
 
 
 print("--- %s seconds ---" % (time.time() - start_time))
