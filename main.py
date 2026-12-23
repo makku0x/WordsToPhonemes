@@ -10,10 +10,6 @@ import time
 start_time = time.time()
 
 
-
-
-
-
 def CleanDict():
 
     phonemes = dict()
@@ -127,10 +123,6 @@ def LibriMapping(dict):
                             output[key]["text"] = line.strip(key).split(" ",1)[1]
                             saved += 1
 
-    print("Utterance", utterance)
-    print("Saved", saved)
-    print("Skipped",skipped)
-    #print(missingWords)
     stats = {"utterance": utterance, "saved": saved, "skipped": skipped, "top_missing": missingWords}
 
     with open('Stats.json', 'w', encoding='utf-8') as f:
@@ -163,29 +155,29 @@ def GetMissingWordG2P(word, refrence):
 
 
 def GetMissingWord(word):
+    with open("CashedG2P.json", "r") as file:
+        cashedWords = json.load(file)
+
     if word in cashedWords:
         return cashedWords[word]
     else:
         missingPhonemes = GetMissingWordG2P(word,PhonemeList(cleanDict))
         cashedWords[word] = missingPhonemes
+
+        with open('CashedG2P.json', 'w', encoding='utf-8') as f:
+            formatter = Formatter(indent_spaces=2, max_inline_length=1000, max_inline_complexity=1)
+            formatter.dump(cashedWords, output_file="CashedG2P.json")
+
         return missingPhonemes
 
-
-
-
-
-
-
-
-cashedWords = {}
 
 cleanDict = CleanDict()
 LibriMapping(cleanDict)
 ExportDictAsJson(PhonemeList(cleanDict))
+GetMissingWord("GWYNPLAINE")
 GetMissingWord("VERLOC")
+GetMissingWord("CANNIBALISTIC")
 GetMissingWord("VERLOC")
 
-
-print("Cashed Words",cashedWords)
 
 print("--- %s seconds ---" % (time.time() - start_time))
