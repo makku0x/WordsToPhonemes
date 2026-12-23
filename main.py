@@ -70,7 +70,7 @@ def GetWordPhonemes(word,dict):
 
 
 def LibriMapping(dict):
-    p = "./LibriSpeech/train-clean/"
+    p = "./LibriSpeech/train-clean-100"
     
     output = {}
 
@@ -173,7 +173,7 @@ def GetMissingWordG2P(word, refrence):
 
 
 def getCasheG2P():
-    with open("CachedG2P.json", "r") as file:
+    with open("data/CachedG2P.json", "r") as file:
         cachedWords = json.load(file)
 
     return cachedWords
@@ -188,9 +188,9 @@ def GetMissingWord(word,g2pCache, phonemList):
         return missingPhonemes
 
 def WriteMissingCashe(cashe):
-    with open('CachedG2P.json', 'w', encoding='utf-8') as f:
+    with open('data/CachedG2P.json', 'w', encoding='utf-8') as f:
         formatter = Formatter(indent_spaces=2, max_inline_length=1000, max_inline_complexity=1)
-        formatter.dump(cashe, output_file="CachedG2P.json")
+        formatter.dump(cashe, output_file="data/CachedG2P.json")
 
 
 g2p = G2p()
@@ -199,7 +199,6 @@ phonemList = PhonemeList(cleanDict)
 cache = getCasheG2P()
 
 LibriMapping(cleanDict)
-ExportDictAsJson(phonemList)
 WriteMissingCashe(cache)
 
 '''
