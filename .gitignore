@@ -1,0 +1,4 @@
+LibriSpeech/
+*.flac
+*.tar.gz
+__pycache__/

@@ -70,7 +70,7 @@ def GetWordPhonemes(word,dict):
 
 
 def LibriMapping(dict):
-    p = "./LibriSpeech/dev-clean/"
+    p = "./LibriSpeech/train-clean/"
     
     output = {}
 
@@ -134,7 +134,7 @@ def LibriMapping(dict):
                             audioUrl = f"{rootUrl}/{key}.flac"
                             output[key]["audio"] =  audioUrl
                             output[key]["phonemes"] = phonemes
-                            output[key]["text"] = line.strip(key).split(" ",1)[1]
+                            output[key]["text"] = line.strip(key).strip("\n").split(" ",1)[1]
                             sentence_saved += 1
 
     top_guessed = sorted(top_guessed, key=lambda x: x[1], reverse = True)
@@ -155,22 +155,21 @@ def LibriMapping(dict):
 
 def GetMissingWordG2P(word, refrence):
     validPhonemes = refrence
-    g2p = G2p()
     out = g2p(word)
-    out.append("Ä")
-
     remove_digits = str.maketrans('', '', digits)
+
+    valids = []
 
     for phonemes in out:
         phoneme = out[out.index(phonemes)] = phonemes.translate(remove_digits)
 
-        if phoneme not in validPhonemes:
-            out.remove(phoneme)
+        if phoneme in validPhonemes:
+            valids.append(phoneme)
 
-    if not out:
+    if not valids:
         return None
 
-    return(out)
+    return(valids)
 
 
 def getCasheG2P():
@@ -194,7 +193,7 @@ def WriteMissingCashe(cashe):
         formatter.dump(cashe, output_file="CachedG2P.json")
 
 
-
+g2p = G2p()
 cleanDict = CleanDict()
 phonemList = PhonemeList(cleanDict)
 cache = getCasheG2P()
